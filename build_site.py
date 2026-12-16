@@ -1,20 +1,20 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""把 A股选股 xlsx 转成一个自包含的 HTML 页面（用于 Cowork artifact 发布）。
+"""把 A股选股 xlsx 转成一个自包含的 HTML 页面。
 
 用法:
-    python3 build_report_site.py <xlsx路径> <输出html路径> [基准交易日YYYYMMDD] [版本标签]
-    python3 build_report_site.py --empty <输出html路径> [提示文字]
+    python3 build_site.py <xlsx路径> <输出html路径> [基准交易日YYYYMMDD] [版本标签] [--xlsx]
+    python3 build_site.py --empty <输出html路径> [提示文字]
 
 设计要点:
   * 读 xlsx 的每个 sheet，连同单元格底色/字色/加粗一起搬到网页，保持和表格一致的视觉语言
-  * 输出单文件 HTML，无外部依赖（artifact 沙箱只允许极少数 CDN，这里干脆不用）
+  * 输出单文件 HTML，无外部依赖
   * 表格支持：搜索、点击表头排序、前两列冻结、表头吸顶
+  * --xlsx 打开页面上的 latest.xlsx 下载按钮（Claude 侧不要加，由 Mac 推送脚本按需开启）
 """
-import sys, json, html, datetime
+import sys, json, datetime
 
 def argb(c):
-    """openpyxl 的颜色对象 -> #RRGGBB，拿不到或为白色/黑色时返回 None"""
     if c is None:
         return None
     v = getattr(c, 'rgb', None)
@@ -120,7 +120,7 @@ body{margin:0;background:#f5f6f8;color:#15181d;
   font:14px/1.5 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",Arial,sans-serif}
 header{background:#1F3864;color:#fff;padding:18px 22px}
 header h1{margin:0 0 6px;font-size:20px;font-weight:600;letter-spacing:.5px}
-.meta{font-size:13px;opacity:.88;display:flex;flex-wrap:wrap;gap:6px 18px}
+.meta{font-size:13px;opacity:.88;display:flex;flex-wrap:wrap;gap:6px 18px;align-items:center}
 .meta b{font-weight:600}
 .tag{display:inline-block;background:rgba(255,255,255,.18);border-radius:10px;padding:1px 9px;font-size:12px}
 a.dl{display:none;color:#fff;background:rgba(255,255,255,.2);border:1px solid rgba(255,255,255,.35);
